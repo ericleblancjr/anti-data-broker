@@ -1,7 +1,7 @@
 // Background service worker (Manifest V3)
 // - Registers Global Privacy Control (Sec-GPC: 1) header rule
-// - Inspects cookies/metadata against known data-broker domains
-// - Queues takedown records in chrome.storage.local
+// - Matches visited hostnames against known data-broker domains
+// - Queues normalized broker domains in chrome.storage.local (no cookies or full URLs)
 
 const GPC_RULE_ID = 1;
 
@@ -16,6 +16,8 @@ const BROKER_DOMAINS = new Set([
   "acxiom.com",
   "lexisnexis.com"
 ]);
+
+let queueWriteLock = Promise.resolve();
 
 /**
  * Registers the Sec-GPC: 1 header rule via declarativeNetRequest.
@@ -43,10 +45,10 @@ async function registerGpcHeaderRule() {
 }
 
 /**
- * Checks if a hostname matches or is a subdomain of a known data broker.
+ * Normalizes a hostname and returns the matching broker domain, or null.
  */
 function matchBrokerDomain(hostname) {
-  const host = hostname.toLowerCase();
+  const host = hostname.toLowerCase().replace(/\.$/, "");
   for (const broker of BROKER_DOMAINS) {
     if (host === broker || host.endsWith(`.${broker}`)) {
       return broker;
@@ -56,31 +58,23 @@ function matchBrokerDomain(hostname) {
 }
 
 /**
- * Collects cookie metadata (names/domains/flags only) and queues a takedown record.
+ * Serializes writes to chrome.storage.local so concurrent visits never overwrite each other.
+ * Stores only normalized broker domains (no cookies, no full URLs).
  */
-async function queueBrokerTakedown(url, brokerDomain) {
-  const cookies = await chrome.cookies.getAll({ url });
-  const cookieMeta = cookies.map((c) => ({
-    name: c.name,
-    domain: c.domain,
-    httpOnly: c.httpOnly,
-    secure: c.secure,
-    sameSite: c.sameSite
-  }));
-
-  const { takedownQueue = {} } = await chrome.storage.local.get("takedownQueue");
-  if (!takedownQueue[brokerDomain]) {
-    takedownQueue[brokerDomain] = {
-      domain: brokerDomain,
-      firstSeen: new Date().toISOString(),
-      url,
-      cookieCount: cookieMeta.length,
-      cookies: cookieMeta,
-      status: "pending"
-    };
-    await chrome.storage.local.set({ takedownQueue });
-    console.log(`[Anti-Broker] Queued takedown for ${brokerDomain} (${cookieMeta.length} cookies).`);
-  }
+function queueBrokerTakedown(brokerDomain) {
+  queueWriteLock = queueWriteLock.then(async () => {
+    const { takedownQueue = {} } = await chrome.storage.local.get("takedownQueue");
+    if (!takedownQueue[brokerDomain]) {
+      takedownQueue[brokerDomain] = {
+        domain: brokerDomain,
+        firstSeen: new Date().toISOString(),
+        status: "pending"
+      };
+      await chrome.storage.local.set({ takedownQueue });
+      console.log(`[Anti-Broker] Queued takedown for ${brokerDomain}.`);
+    }
+  });
+  return queueWriteLock;
 }
 
 chrome.runtime.onInstalled.addListener(() => {
@@ -101,7 +95,7 @@ chrome.tabs.onUpdated.addListener((_tabId, changeInfo, tab) => {
 
   const broker = matchBrokerDomain(parsed.hostname);
   if (broker) {
-    queueBrokerTakedown(tab.url, broker).catch((err) =>
+    queueBrokerTakedown(broker).catch((err) =>
       console.error("[Anti-Broker] Queue error:", err)
     );
   }

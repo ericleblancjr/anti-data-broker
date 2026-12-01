@@ -2,9 +2,8 @@
   "manifest_version": 3,
   "name": "Anti-Broker & Scraper Takedown",
   "version": "0.1.0",
-  "description": "Sends Global Privacy Control signals, inspects cookie/tracker metadata, and automates CCPA/GDPR takedown requests for known data brokers.",
+  "description": "Sends Global Privacy Control (GPC) signals and detects known data-broker domains for user-reviewed opt-out drafts.",
   "permissions": [
-    "cookies",
     "storage",
     "activeTab",
     "declarativeNetRequest"
@@ -19,7 +18,8 @@
     {
       "matches": ["<all_urls>"],
       "js": ["src/content.js"],
-      "run_at": "document_start"
+      "run_at": "document_start",
+      "world": "MAIN"
     }
   ]
 }
