@@ -22,6 +22,7 @@ The static `Sec-GPC: 1` header rule ([rules/gpc.json](rules/gpc.json)) is config
 - [src/content.js](src/content.js) — Content script (`navigator.globalPrivacyControl = true` in `MAIN` world)
 - [scripts/echo-server.mjs](scripts/echo-server.mjs) — Localhost header-echo test server; decides pass or fail and exits 0 or non-zero
 - [scripts/run-gpc-test.sh](scripts/run-gpc-test.sh) — One-command browser test (throwaway Chrome profile; `NO_EXTENSION=1` runs the negative control)
+- [docs/decisions/](docs/decisions/) — Design decisions and the evidence behind each README claim
 
 ## Roadmap
 
