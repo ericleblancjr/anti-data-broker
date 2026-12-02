@@ -1,6 +1,5 @@
-// Content script (runs at document_start)
+// Content script (runs at document_start in MAIN world)
 // - Exposes navigator.globalPrivacyControl = true
-// - Detects PII collection forms on the page
 
 try {
   Object.defineProperty(navigator, "globalPrivacyControl", {

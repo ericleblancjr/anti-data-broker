@@ -10,20 +10,18 @@ A Manifest V3 browser extension that:
 
 ## Request Coverage
 
-The `Sec-GPC: 1` header rule is configured for:
-- `main_frame`
-- `sub_frame`
-- `xmlhttprequest`
-- `script`
-- `other`
+The static `Sec-GPC: 1` header rule ([rules/gpc.json](rules/gpc.json)) is configured for all Chrome MV3 `declarativeNetRequest` resource types (`main_frame`, `sub_frame`, `stylesheet`, `script`, `image`, `font`, `object`, `xmlhttprequest`, `ping`, `csp_report`, `media`, `websocket`, `webtransport`, `webbundle`, `other`), and `src/content.js` injects `navigator.globalPrivacyControl = true` in `MAIN` world with `all_frames: true` and `match_origin_as_fallback: true`.
 
-**Verification status:** Pending browser verification (unpacked Chrome header-echo test not yet verified).
+**Verification status: partially verified (2026-12-02).** Tested with Chrome for Testing 158.0.8127.91 and `scripts/run-gpc-test.sh` (exit 0 = pass). Passed: `Sec-GPC: 1` on sub-frame, stylesheet, script, image and fetch/XHR requests, and `navigator.globalPrivacyControl === true` inside a same-origin iframe. **Known gaps (failing):** the top-level page request had no `Sec-GPC` header, and `navigator.globalPrivacyControl` was `false` in the top-level page and in an `about:blank` iframe. These may only affect pages that load as the browser starts; that is not yet confirmed. Chrome 158 defines `navigator.globalPrivacyControl` as `false` by default, so the content script must override it. Branded Google Chrome ignores `--load-extension`, so automated tests need Chrome for Testing or Chromium.
 
 ## Structure
 
 - [manifest.json](manifest.json) — Manifest V3 extension config (`storage`, `activeTab`, `declarativeNetRequest`)
-- [src/background.js](src/background.js) — Service worker (GPC header rule, normalized broker matching, serialized queue)
+- [rules/gpc.json](rules/gpc.json) — Static DNR ruleset attaching `Sec-GPC: 1`
+- [src/background.js](src/background.js) — Service worker (legacy rule cleanup, normalized broker matching, serialized queue)
 - [src/content.js](src/content.js) — Content script (`navigator.globalPrivacyControl = true` in `MAIN` world)
+- [scripts/echo-server.mjs](scripts/echo-server.mjs) — Localhost header-echo test server; decides pass or fail and exits 0 or non-zero
+- [scripts/run-gpc-test.sh](scripts/run-gpc-test.sh) — One-command browser test (throwaway Chrome profile; `NO_EXTENSION=1` runs the negative control)
 
 ## Roadmap
 

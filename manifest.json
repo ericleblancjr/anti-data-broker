@@ -11,6 +11,15 @@
   "host_permissions": [
     "<all_urls>"
   ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "gpc_headers",
+        "enabled": true,
+        "path": "rules/gpc.json"
+      }
+    ]
+  },
   "background": {
     "service_worker": "src/background.js"
   },
@@ -23,7 +32,9 @@
         "src/content.js"
       ],
       "run_at": "document_start",
-      "world": "MAIN"
+      "world": "MAIN",
+      "all_frames": true,
+      "match_origin_as_fallback": true
     }
   ]
 }

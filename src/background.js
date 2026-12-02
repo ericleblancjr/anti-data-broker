@@ -1,9 +1,9 @@
 // Background service worker (Manifest V3)
-// - Registers Global Privacy Control (Sec-GPC: 1) header rule
+// - Static DNR ruleset (rules/gpc.json) sets Sec-GPC: 1 without service-worker startup
 // - Matches visited hostnames against known data-broker domains
 // - Queues normalized broker domains in chrome.storage.local (no cookies or full URLs)
 
-const GPC_RULE_ID = 1;
+const LEGACY_DYNAMIC_GPC_RULE_ID = 1;
 
 const BROKER_DOMAINS = new Set([
   "spokeo.com",
@@ -20,27 +20,11 @@ const BROKER_DOMAINS = new Set([
 let queueWriteLock = Promise.resolve();
 
 /**
- * Registers the Sec-GPC: 1 header rule via declarativeNetRequest.
+ * Removes the legacy dynamic GPC rule if upgrading from an earlier build.
  */
-async function registerGpcHeaderRule() {
+async function removeLegacyDynamicRule() {
   await chrome.declarativeNetRequest.updateDynamicRules({
-    removeRuleIds: [GPC_RULE_ID],
-    addRules: [
-      {
-        id: GPC_RULE_ID,
-        priority: 1,
-        action: {
-          type: "modifyHeaders",
-          requestHeaders: [
-            { header: "Sec-GPC", operation: "set", value: "1" }
-          ]
-        },
-        condition: {
-          urlFilter: "*",
-          resourceTypes: ["main_frame", "sub_frame", "xmlhttprequest", "script", "other"]
-        }
-      }
-    ]
+    removeRuleIds: [LEGACY_DYNAMIC_GPC_RULE_ID]
   });
 }
 
@@ -78,7 +62,9 @@ function queueBrokerTakedown(brokerDomain) {
 }
 
 chrome.runtime.onInstalled.addListener(() => {
-  registerGpcHeaderRule().catch((err) => console.error("[Anti-Broker] GPC rule error:", err));
+  removeLegacyDynamicRule().catch((err) =>
+    console.error("[Anti-Broker] Legacy rule cleanup error:", err)
+  );
 });
 
 chrome.tabs.onUpdated.addListener((_tabId, changeInfo, tab) => {
