@@ -50,6 +50,30 @@ build has **no background service worker**, so a service-worker startup race is 
 cause; the exact cause is still open. These results will be updated as verification
 continues, and the public claims will track the measurements.
 
-## License
+## License and why Apache-2.0
 
-Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Released under the **Apache License 2.0** — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+**We support the open-source movement.** This extension is public, forkable, and fully
+auditable on purpose: the only way to trust a "collects nothing" privacy claim is to be
+able to read every line. That openness exists because of the free-software movement
+Richard Stallman started with GNU and the open development model the Linux kernel made
+mainstream.
+
+**Why the GPL-vs-permissive debate doesn't really bind us here.** The famous Stallman
+(copyleft/GPL) vs. pragmatic-kernel (GPLv2) framing is about keeping a large, valuable
+codebase from being captured into proprietary products. That calculus doesn't apply to a
+tool like this:
+
+- **Single purpose, tiny surface.** The value is adoption and auditability, not guarding
+  a big codebase. We *want* the Global Privacy Control signal reused as widely as
+  possible — including in closed-source forks, other browsers, or larger products. A
+  copyleft license would discourage exactly that reuse.
+- **GPC is an open standard, not our IP.** We're implementing a public specification, so
+  there's nothing proprietary to protect with copyleft.
+- **No copyleft dependencies.** Nothing in the code pulls us into GPL obligations.
+- **Apache-2.0 adds an explicit patent grant**, which is reassuring for a privacy tool
+  that lots of people and organizations might embed.
+
+So: permissive license, open-source ethos. Take it, fork it, ship it — just keep the
+[NOTICE](NOTICE) attribution.
