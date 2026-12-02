@@ -32,16 +32,23 @@ A packaged Chrome Web Store listing is planned.
 
 ## Verification status
 
-Tested with Chrome for Testing 158.0.8127.91. `Sec-GPC: 1` is applied to sub-frame,
-stylesheet, script, image, media and fetch/XHR requests, and
-`navigator.globalPrivacyControl === true` inside same-origin frames during normal
-browsing.
+> **Preview / experimental.** Some startup-time behavior is still under verification
+> (see below). Claims here are limited to what has been measured.
 
-**Known issue (under investigation):** on a page that loads as the browser first
-starts, the top-level request may not carry the header and `navigator.globalPrivacyControl`
-may read `false` until the next navigation. This appears limited to browser-startup
-pages and does not affect normal browsing; it is being tested and will be documented
-or fixed before a stable release. This preview is labeled accordingly.
+Tested with Chrome for Testing 158.0.8127.91 across five fresh profiles, with five
+negative-control profiles (extension disabled) that correctly showed no signal.
+
+**Verified passing (5/5 profiles):** `Sec-GPC: 1` on `sub_frame`, `stylesheet`,
+`script`, `image`, and fetch/XHR requests, and `navigator.globalPrivacyControl === true`
+inside a same-origin iframe.
+
+**Known issues (under verification):** In fresh-profile launch tests, the initial page
+request did not include `Sec-GPC`. The top-page and blank-frame JavaScript signals were
+intermittent. Subsequent top-level navigation and restart with an already-installed
+extension are still being verified. The missing launch header occurs even though this
+build has **no background service worker**, so a service-worker startup race is not the
+cause; the exact cause is still open. These results will be updated as verification
+continues, and the public claims will track the measurements.
 
 ## License
 

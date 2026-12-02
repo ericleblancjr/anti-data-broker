@@ -28,6 +28,11 @@ What makes it different:
 • No accounts and no backend — the extension makes no network requests of its own.
 • It collects, stores, and transmits nothing. Fully open source.
 
+Known limitations (preview): In fresh-profile launch tests, the initial page request
+did not include Sec-GPC. The top-page and blank-frame JavaScript signals were
+intermittent. Subsequent top-level navigation and restart with an already-installed
+extension are still being verified.
+
 ## Single purpose (required)
 Send the Global Privacy Control opt-out signal to websites via the `Sec-GPC` header
 and the `navigator.globalPrivacyControl` property.
