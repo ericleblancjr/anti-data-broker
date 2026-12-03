@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Anti-Broker",
+  "version": "2.0.0",
+  "description": "Preview: blocks data brokers and trackers, rejects cookie banners, sends GPC, and explains what each page tried.",
+  "permissions": ["declarativeNetRequest", "activeTab"],
+  "host_permissions": ["<all_urls>"],
+  "declarative_net_request": {
+    "rule_resources": [
+      { "id": "gpc_headers", "enabled": true, "path": "rules/gpc.json" },
+      { "id": "block_trackers", "enabled": true, "path": "rules/block.json" }
+    ]
+  },
+  "content_scripts": [
+    { "matches": ["<all_urls>"], "js": ["src/gpc.js", "src/geo-watch.js"], "run_at": "document_start",
+      "world": "MAIN", "all_frames": true, "match_origin_as_fallback": true },
+    { "matches": ["<all_urls>"], "js": ["src/content.js"], "run_at": "document_start", "all_frames": true }
+  ],
+  "action": {
+    "default_popup": "src/popup.html",
+    "default_title": "Anti-Broker",
+    "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+}
