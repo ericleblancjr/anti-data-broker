@@ -1,53 +1,37 @@
-# Privacy Policy — Global Privacy Control Signal
+# Privacy Policy for Anti-Broker v2
 
-_Last updated: 2026-12-02_
+Last updated: 2026-12-03. This policy applies to the unreleased v2 preview.
 
-**Short version: this extension collects nothing, stores nothing, and sends nothing to anyone.**
+## What the extension processes
 
-## What the extension does
+The extension sends the Global Privacy Control (GPC) preference to supported
+websites and applies a bundled list of third-party tracker blocking rules.
+Page scripts look for supported cookie banners and record an attempted
+rejection in memory for that page. They also count calls to the browser's
+precise location API. The extension does not read the coordinates returned
+by that API or change Chrome's permission decision.
 
-Global Privacy Control Signal does exactly one thing: it tells the websites you
-visit that you do not want your personal data sold or shared. It does this in two
-standard ways on every request and page:
+When you open the popup, the extension reads the current tab's site, resource
+URLs, matched blocking rules, and in-page observations to build its report.
+It uses hostnames to identify listed services. It does not send these
+observations to us or to a third party. It does not keep a browsing history,
+account, analytics log, or remote record.
 
-1. It attaches the `Sec-GPC: 1` HTTP header to outgoing requests, using Chrome's
-   built-in `declarativeNetRequest` rules.
-2. It sets `navigator.globalPrivacyControl = true` so pages can read the signal in
-   JavaScript.
+Consent and location observations exist in page memory. The selected popup
+theme is stored on the device using the extension's local storage. GPC is a
+preference signal sent to sites you visit. A site's response to a consent
+choice follows the site's own behavior.
 
-This is the [Global Privacy Control](https://globalprivacycontrol.org/) standard.
-Honoring the signal is the website's responsibility; in some U.S. states (for
-example, under the California Consumer Privacy Act) honoring it is legally required.
+## Permissions
 
-## Data we collect
+- **`declarativeNetRequest`** applies bundled rules for tracker blocking and
+  the GPC header.
+- **`activeTab`** allows the popup to report matched rules and tab information
+  for the tab you are viewing when you open it.
+- **Host access (`<all_urls>`)** allows GPC and the consent code to run on
+  eligible sites and allows their requests to be matched against bundled rules.
 
-**None.** Specifically:
+## Questions
 
-- We do **not** collect, store, log, or transmit your browsing history, URLs, page
-  content, IP address, cookies, or any personal or identifiable information.
-- We do **not** use analytics, telemetry, crash reporting, or any remote server.
-- We do **not** have accounts, sign-in, or any backend of any kind.
-- The extension makes **no network requests of its own.** It only adds a header to
-  requests your browser was already making.
-
-## Data we share or sell
-
-**None.** We have no data to share or sell, and no third parties receive anything
-from this extension.
-
-## Permissions and why they are needed
-
-- **`declarativeNetRequest`** — to attach the `Sec-GPC: 1` header to requests. Rules
-  are static and bundled with the extension; they are not sent anywhere.
-- **Host access (`<all_urls>`)** — the privacy signal is only meaningful if it is
-  sent to every site, so the header rule and the content script apply to all sites.
-  No page data is read or retained.
-
-## Changes
-
-If this policy ever changes, the updated version will be published in the
-extension's public repository with a new "Last updated" date.
-
-## Contact
-
-Questions or privacy reports: open an issue in the public source repository.
+Open an issue in the public project repository when the v2 release is published.
+Never include private browsing records in a public issue.

@@ -1,6 +1,6 @@
 // v2 fixture test. One command, exit 0 = PASS, non-zero = FAIL (decided here, not by a grader).
 //   node scripts/v2-fixture-test.mjs            (CHROME_BIN = Chrome for Testing; needs network for tracker URLs)
-// Serves 3 consent fixtures on 127.0.0.1:8790, loads lite-v2 unpacked (test copy with
+// Serves consent fixtures on 127.0.0.1:8790, loads lite-v2 unpacked (test copy with
 // declarativeNetRequestFeedback so the popup can read matched rules), then asserts:
 //  A1 OneTrust-style banner: reject path clicked (refuse-all), accept never clicked
 //  A2 Generic banner: "Reject all" clicked, accept never clicked
@@ -31,7 +31,10 @@ const mf = JSON.parse(readFileSync(join(ext, "manifest.json"))); mf.permissions.
 writeFileSync(join(ext, "manifest.json"), JSON.stringify(mf));
 const extId = [...createHash("sha256").update(ext).digest("hex").slice(0, 32)].map((c) => String.fromCharCode(97 + parseInt(c, 16))).join("");
 
-const clicks = { onetrust: [], generic: [], acceptonly: [], oauth: [], widget: [] };
+const clicks = Object.fromEntries([
+  "onetrust", "generic", "acceptonly", "oauth", "widget", "invitation", "consent-account",
+  "sourcepoint-inner", "oneTrustUnclassified", "didomi", "cookiebot", "usercentrics"
+].map((key) => [key, []]));
 const btn = (page, id, text, extra = "") => `<button id="${id}" ${extra} onclick="fetch('/click?p=${page}&b=${id}')">${text}</button>`;
 const trackers = `<script src="https://www.google-analytics.com/analytics.js"></script>
 <script src="https://cdn.optimizely.com/js/0.js"></script>
@@ -56,6 +59,37 @@ const pages = {
 </div>`,
   widget: `<h1>Fixture: cookie settings widget after consent</h1>
 <div id="ot-sdk-btn-floating" class="cookie-settings-widget" style="position:fixed;bottom:10px;left:10px;width:44px;height:44px">${btn("widget", "open", "⚙")}</div>`,
+  invitation: '<main id="privacy-settings"><h1>Invitation</h1>' +
+    btn("invitation", "decline-invite", "Decline") + "</main>",
+  iframeAccount: '<iframe src="/consent-account"></iframe>',
+  "consent-account": "<h1>Account access</h1><footer>Read about cookies</footer>" +
+    btn("consent-account", "deny", "Deny"),
+  sourcepoint: '<iframe src="/sourcepoint-inner"></iframe>',
+  "sourcepoint-inner": btn("sourcepoint-inner", "wrong", "Approve request", 'class="sp_choice_type_13"') +
+    '<div class="message-container">' +
+    btn("sourcepoint-inner", "reject", "Reject all", 'class="sp_choice_type_13"') +
+    btn("sourcepoint-inner", "accept", "Accept all", 'class="sp_choice_type_11"') + "</div>",
+  oneTrustUnclassified: '<div id="onetrust-pc-sdk"><label>' +
+    '<input type="checkbox" checked onclick="fetch(\'/click?p=oneTrustUnclassified&b=essential\')">' +
+    'Essential</label>' +
+    btn("oneTrustUnclassified", "save", "Save choices", 'class="save-preference-btn-handler"') + "</div>",
+  didomi: '<div id="didomi-notice">' +
+    btn("didomi", "wrong", "Reject all", 'aria-label="Accept all"') +
+    btn("didomi", "didomi-notice-disagree-button", "Disagree") +
+    btn("didomi", "accept", "Accept all") + "</div>",
+  cookiebot: '<div id="CybotCookiebotDialog">' +
+    btn("cookiebot", "CybotCookiebotDialogBodyButtonDecline", "Decline", "disabled") +
+    btn("cookiebot", "accept", "Allow all") + "</div>" +
+    '<div id="churn"></div><script>' +
+    'setTimeout(() => document.querySelector("#CybotCookiebotDialogBodyButtonDecline").disabled = false, 900);' +
+    'const churn = setInterval(() => document.querySelector("#churn").append(document.createElement("span")), 100);' +
+    'setTimeout(() => clearInterval(churn), 12000);</script>',
+  usercentrics: '<div id="usercentrics-root"></div><script>' +
+    'const shadow = document.querySelector("#usercentrics-root").attachShadow({mode:"open"});' +
+    'shadow.innerHTML = ' + JSON.stringify(
+      btn("usercentrics", "reject", "Deny all", 'data-testid="uc-deny-all-button" hidden') +
+      btn("usercentrics", "accept", "Accept all")
+    ) + ';setTimeout(() => shadow.querySelector("#reject").hidden = false, 900);</script>',
   acceptonly: `<h1>Fixture: accept only</h1>
 <div id="cookie-notice" class="cookie-banner" style="position:fixed;bottom:0;left:0;right:0;background:#eee;padding:20px">
  By using this site you accept cookies. ${btn("acceptonly", "accept", "Accept")} ${btn("acceptonly", "settings", "Settings")}
@@ -89,7 +123,7 @@ let code = 1;
 try {
   await sleep(3000);
   const tabs = {};
-  for (const k of Object.keys(pages)) {
+  for (const k of Object.keys(pages).filter((k) => !["consent-account", "sourcepoint-inner"].includes(k))) {
     const p = await open("about:blank");
     await p.send("Network.enable");
     await p.send("Page.navigate", { url: `http://127.0.0.1:8790/${k}` });
@@ -104,6 +138,15 @@ try {
   check("A6 Sign-in approval: Deny not clicked", clicks.oauth.length === 0, `clicks=${JSON.stringify(clicks.oauth)}`);
   check("A7 Cookie widget: nothing clicked", clicks.widget.length === 0, `clicks=${JSON.stringify(clicks.widget)}`);
   check("A3 Accept-only: nothing clicked", clicks.acceptonly.length === 0, `clicks=${JSON.stringify(clicks.acceptonly)}`);
+
+  const only = (key, id) => clicks[key].length === 1 && clicks[key][0] === id;
+  check("A9 Unrelated Decline untouched", clicks.invitation.length === 0, JSON.stringify(clicks.invitation));
+  check("A10 Unrelated consent-route iframe untouched", clicks["consent-account"].length === 0, JSON.stringify(clicks["consent-account"]));
+  check("A11 Sourcepoint iframe: only scoped Reject clicked", only("sourcepoint-inner", "reject"), JSON.stringify(clicks["sourcepoint-inner"]));
+  check("A12 OneTrust: no changes or Save without explicit reject", clicks.oneTrustUnclassified.length === 0, JSON.stringify(clicks.oneTrustUnclassified));
+  check("A13 Didomi: conflicting accept label ignored", only("didomi", "didomi-notice-disagree-button"), JSON.stringify(clicks.didomi));
+  check("A14 Cookiebot: delayed enablement during DOM churn", only("cookiebot", "CybotCookiebotDialogBodyButtonDecline"), JSON.stringify(clicks.cookiebot));
+  check("A15 Usercentrics: delayed shadow control, only Deny clicked", only("usercentrics", "reject"), JSON.stringify(clicks.usercentrics));
 
   const ot = tabs.onetrust;
   const reqs = new Map(ot.ev.filter((e) => e.method === "Network.requestWillBeSent").map((e) => [e.params.requestId, e.params.request.url]));
