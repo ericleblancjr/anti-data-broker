@@ -28,3 +28,6 @@ relaunched on the same profile 3 times.
 - With Developer mode off, Chrome removes an unpacked extension at restart. This
   affects side-loaded testing only, not Chrome Web Store installs.
 - Web Store install + restart has not been measured yet; to do after store approval.
+
+## 1.0.1 (2026-12-03)
+Popup theme toggle fixed: the script moved out of popup.html into `src/popup.js`, because Chrome blocks inline scripts in extension pages. GPC code and rules are unchanged, so the results above still apply.
