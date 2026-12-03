@@ -37,6 +37,26 @@ Help people manage and understand tracking and consent while browsing.
 
 ## Privacy disclosures for review
 
+**Dashboard answer: "What user data do you plan to collect from users now or in the future?" Leave every box unchecked.**
+Anti-Broker collects none of the nine categories. "Collect" here means stored or sent off the device.
+Some features look at the open page in memory to work. That is listed so reviewers can check it:
+
+| Chrome Web Store category | Collected? | What v2 does on the device (never stored, never sent) |
+|---|---|---|
+| Personally identifiable information (name, address, email, age, ID number) | **No** | Nothing read |
+| Health information | **No** | Nothing read |
+| Financial and payment information | **No** | Nothing read |
+| Authentication information (passwords, credentials, PINs) | **No** | Nothing read |
+| Personal communications (emails, texts, chats) | **No** | Nothing read |
+| Location (region, IP address, GPS) | **No** | Counts how many times the page calls the browser's location API. Never reads the coordinates and never looks up your IP |
+| Web history | **No** | No list of visited pages is kept. The report covers only the open tab and disappears with it |
+| User activity (network monitoring, clicks, mouse, scroll, keystrokes) | **No** | Reads the hostnames the open tab loaded, only when you open the popup, to match them against the tracker list. No clicks, mouse, scroll or keystrokes are recorded |
+| Website content (text, images, sounds, videos, links) | **No** | Looks at cookie-banner buttons to find a reject button. Page content is not saved or sent |
+
+Future features must keep this table true. If a feature would change any row (for example, the
+parked link detector hashing a typed email on the device), update this table and PRIVACY.md before it ships.
+
+
 Review the dashboard answers against [PRIVACY.md](PRIVACY.md) before
 submission. The popup processes current tab and resource information on the
 device. Consent actions and location API counts are held for the lifetime of
