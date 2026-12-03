@@ -5,7 +5,7 @@
 
 GPC tells websites you want to opt out of the sale or sharing of your personal data.
 
-In Chrome for Testing, both the `Sec-GPC` header and the JavaScript signal passed on subsequent top-level navigation in five of five test profiles. The initial request lacked the header in all five fresh-profile launches. Restart with the extension already installed is still under verification.
+In Chrome for Testing, both the `Sec-GPC` header and the JavaScript signal passed on subsequent top-level navigation in five of five test profiles. The initial request lacked the header in all five fresh-profile launches. After a browser restart with the extension already installed (3 of 3 runs), the first page's own request lacked the header, while its other requests and the JavaScript signal passed; the next navigation passed every check.
 
 - **No tracking. No accounts. No data collection.** The extension makes no network
   requests of its own and has no backend. See [PRIVACY.md](PRIVACY.md).
@@ -51,11 +51,16 @@ browser session, top-level navigation sends `Sec-GPC: 1`, and
 `navigator.globalPrivacyControl === true` is visible at the first inline script, at
 load, and in blank frames.
 
-**Known issues (under verification):** In fresh-profile launch tests, the very first
-page request after the browser starts did not include `Sec-GPC` (0/5). Restart with an
-already-installed extension is still being verified. This build has **no background
-service worker**, so a service-worker startup race is not the cause; the exact cause is
-still open. Claims here will track the measurements.
+**Installed restart (3/3 runs):** the extension stayed installed and enabled. On the
+first page after restart, 8 of 9 checks passed: subresource, iframe and fetch requests
+carried `Sec-GPC: 1` and `navigator.globalPrivacyControl` was `true` in the top page,
+iframe and blank frame. Only that page's own document request lacked the header. The
+next navigation passed all 9 checks. Details: [TEST_RESULTS.md](TEST_RESULTS.md).
+
+**Known issue:** the first document request after the browser starts can be sent before
+the extension's header rule is active (fresh launch 0/5, installed restart 0/3 for that
+one request). This build has **no background service worker**, so a service-worker
+startup race is not the cause. Claims here track the measurements.
 
 ## License and why Apache-2.0
 

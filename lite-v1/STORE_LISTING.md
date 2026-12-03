@@ -29,7 +29,7 @@ What makes it different:
 • No accounts and no backend — the extension makes no network requests of its own.
 • It collects, stores, and transmits nothing. Fully open source.
 
-Known limitations (preview): In Chrome for Testing, both the Sec-GPC header and the JavaScript signal passed on subsequent top-level navigation in five of five test profiles. The initial request lacked the header in all five fresh-profile launches. Restart with the extension already installed is still under verification.
+Known limitations (preview): In Chrome for Testing, both the Sec-GPC header and the JavaScript signal passed on subsequent top-level navigation in five of five test profiles. The initial request lacked the header in all five fresh-profile launches. After a browser restart with the extension already installed (3 of 3 runs), the first page's own request lacked the header, while its other requests and the JavaScript signal passed; the next navigation passed every check.
 
 ## Single purpose (required)
 Send the Global Privacy Control opt-out signal to websites via the `Sec-GPC` header
