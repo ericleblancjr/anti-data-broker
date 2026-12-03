@@ -1,6 +1,6 @@
 # Chrome Web Store listing copy — Global Privacy Control Signal v1.0.0
 
-_Draft for the dashboard. Fill privacy-policy URL after the repo/policy is public._
+_Copy for the Chrome Web Store dashboard._
 
 ## Name
 Global Privacy Control Signal
@@ -49,7 +49,7 @@ and the `navigator.globalPrivacyControl` property.
 - Used for anything other than the single purpose? **No.**
 
 ## Privacy policy URL
-<fill with public PRIVACY.md URL once the repo is published>
+https://github.com/ericleblancjr/global-privacy-control-signal/blob/main/PRIVACY.md
 
 ## Assets still needed
 - Icons 16/48/128 (in `icons/`, system blue, done).
