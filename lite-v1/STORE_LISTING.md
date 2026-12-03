@@ -6,15 +6,16 @@ _Draft for the dashboard. Fill privacy-policy URL after the repo/policy is publi
 Global Privacy Control Signal
 
 ## Summary (≤132 chars)
-Automatically sends the Global Privacy Control (GPC) opt-out signal on every site. No tracking, no accounts, no data collection.
+Preview: sends Global Privacy Control (GPC) opt-out signals to websites. No tracking, no accounts, no data collection.
 
 ## Category
 Privacy & Security
 
 ## Detailed description
-Global Privacy Control Signal is a tiny, open-source extension that does one thing
-well: it automatically tells every website you visit that you want to opt out of the
-sale or sharing of your personal data.
+Global Privacy Control Signal (preview) is a small, open-source extension that sends
+Global Privacy Control (GPC) signals to websites.
+
+GPC tells websites you want to opt out of the sale or sharing of your personal data.
 
 It does this using the Global Privacy Control (GPC) standard:
 • Adds the `Sec-GPC: 1` header to your browser's requests.
@@ -28,9 +29,7 @@ What makes it different:
 • No accounts and no backend — the extension makes no network requests of its own.
 • It collects, stores, and transmits nothing. Fully open source.
 
-Known limitations (preview): The very first page request after the browser starts
-may not include Sec-GPC; pages you open after that do. Restart behavior is still being
-verified.
+Known limitations (preview): In Chrome for Testing, both the Sec-GPC header and the JavaScript signal passed on subsequent top-level navigation in five of five test profiles. The initial request lacked the header in all five fresh-profile launches. Restart with the extension already installed is still under verification.
 
 ## Single purpose (required)
 Send the Global Privacy Control opt-out signal to websites via the `Sec-GPC` header

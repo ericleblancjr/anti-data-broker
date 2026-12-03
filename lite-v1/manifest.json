@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Global Privacy Control Signal",
   "version": "1.0.0",
-  "description": "Automatically sends the Global Privacy Control (GPC) opt-out signal on every site. No tracking, no accounts, no data collection.",
+  "description": "Preview: sends Global Privacy Control (GPC) opt-out signals to websites. No tracking, no accounts, no data collection.",
   "permissions": [
     "declarativeNetRequest"
   ],

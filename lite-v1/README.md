@@ -1,7 +1,11 @@
 # Global Privacy Control Signal
 
-A tiny, open-source Manifest V3 browser extension that automatically sends the
-**Global Privacy Control (GPC)** opt-out signal to every website you visit.
+> **Preview.** A small, open-source Chrome (Manifest V3) extension that sends
+> **Global Privacy Control (GPC)** signals to websites.
+
+GPC tells websites you want to opt out of the sale or sharing of your personal data.
+
+In Chrome for Testing, both the `Sec-GPC` header and the JavaScript signal passed on subsequent top-level navigation in five of five test profiles. The initial request lacked the header in all five fresh-profile launches. Restart with the extension already installed is still under verification.
 
 - **No tracking. No accounts. No data collection.** The extension makes no network
   requests of its own and has no backend. See [PRIVACY.md](PRIVACY.md).
@@ -20,7 +24,7 @@ honor it.
 1. Download or clone this folder.
 2. Open `chrome://extensions`, enable **Developer mode**.
 3. Click **Load unpacked** and select this folder.
-4. Visit any site — requests now carry `Sec-GPC: 1` and `navigator.globalPrivacyControl` reads `true`.
+4. See [Verification status](#verification-status) for what has been measured so far.
 
 A packaged Chrome Web Store listing is planned.
 
