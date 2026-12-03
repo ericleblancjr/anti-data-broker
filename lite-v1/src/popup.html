@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global Privacy Control</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --surface: #f4f6f7;
+    --text: #0f1b1d;
+    --muted: #5b6b6e;
+    --brand: #0e7c7b;
+    --brand-ink: #ffffff;
+    --ok: #0e7c7b;
+    --border: #e2e7e8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1517;
+      --surface: #182022;
+      --text: #eef2f3;
+      --muted: #9fb0b3;
+      --brand: #2bb3b0;
+      --brand-ink: #06211f;
+      --ok: #2bb3b0;
+      --border: #263033;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    width: 300px;
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 16px;
+  }
+  .head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .mark {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: var(--brand); color: var(--brand-ink);
+    display: grid; place-items: center; flex: none;
+  }
+  .mark svg { width: 20px; height: 20px; display: block; }
+  .title { font-weight: 650; font-size: 14px; letter-spacing: .2px; }
+  .sub { color: var(--muted); font-size: 12px; }
+  .status {
+    display: flex; align-items: center; gap: 9px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 11px; padding: 11px 12px; margin-bottom: 12px;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex: none;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 22%, transparent); }
+  .status b { font-weight: 600; }
+  .note { color: var(--muted); font-size: 12px; margin: 0 0 14px; }
+  .links { display: flex; gap: 14px; font-size: 12px; }
+  .links a { color: var(--brand); text-decoration: none; }
+  .links a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 3l7 2.2v5.1c0 4.3-2.9 7.4-7 8.7-4.1-1.3-7-4.4-7-8.7V5.2L12 3z" fill="currentColor"/>
+        <path d="M8.6 12.2l2.4 2.5 4.3-5" stroke="var(--brand)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <div>
+      <div class="title">Global Privacy Control</div>
+      <div class="sub">Opt-out signal</div>
+    </div>
+  </div>
+
+  <div class="status">
+    <span class="dot" aria-hidden="true"></span>
+    <span><b>Active</b> — sending GPC on the sites you browse</span>
+  </div>
+
+  <p class="note">
+    Tells websites you want to opt out of the sale or sharing of your personal data.
+    Honoring the signal is the website's responsibility and, in some regions, legally required.
+  </p>
+
+  <div class="links">
+    <span style="color:var(--muted)">No data collected</span>
+    <a href="https://globalprivacycontrol.org/" target="_blank" rel="noopener">About GPC</a>
+  </div>
+</body>
+</html>
