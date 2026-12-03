@@ -5,34 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Global Privacy Control</title>
 <style>
+  /* System-style palette: iOS / Material neutral surfaces + system blue accent */
   :root {
-    color-scheme: light dark;
-    --bg: #ffffff;
-    --surface: #f4f6f7;
-    --text: #0f1b1d;
-    --muted: #5b6b6e;
-    --brand: #0e7c7b;
-    --brand-ink: #ffffff;
-    --ok: #0e7c7b;
-    --border: #e2e7e8;
+    --bg: #f2f2f7;        /* iOS grouped background */
+    --surface: #ffffff;
+    --text: #1c1c1e;
+    --muted: #6c6c70;
+    --accent: #007aff;    /* iOS system blue */
+    --ok: #34c759;        /* iOS system green */
+    --border: #e5e5ea;
+  }
+  :root[data-theme="dark"] {
+    --bg: #1c1c1e;
+    --surface: #2c2c2e;
+    --text: #f2f2f7;
+    --muted: #98989f;
+    --accent: #0a84ff;    /* iOS dark system blue */
+    --ok: #30d158;        /* iOS dark system green */
+    --border: #38383a;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0f1517;
-      --surface: #182022;
-      --text: #eef2f3;
-      --muted: #9fb0b3;
-      --brand: #2bb3b0;
-      --brand-ink: #06211f;
-      --ok: #2bb3b0;
-      --border: #263033;
+    :root:not([data-theme="light"]) {
+      --bg: #1c1c1e;
+      --surface: #2c2c2e;
+      --text: #f2f2f7;
+      --muted: #98989f;
+      --accent: #0a84ff;
+      --ok: #30d158;
+      --border: #38383a;
     }
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
     width: 300px;
-    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
     background: var(--bg);
     color: var(--text);
     padding: 16px;
@@ -40,24 +47,32 @@
   .head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
   .mark {
     width: 34px; height: 34px; border-radius: 9px;
-    background: var(--brand); color: var(--brand-ink);
+    background: var(--accent); color: #fff;
     display: grid; place-items: center; flex: none;
   }
   .mark svg { width: 20px; height: 20px; display: block; }
   .title { font-weight: 650; font-size: 14px; letter-spacing: .2px; }
   .sub { color: var(--muted); font-size: 12px; }
+  .toggle {
+    margin-left: auto; width: 34px; height: 34px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    cursor: pointer; display: grid; place-items: center; font-size: 15px; line-height: 1;
+    -webkit-appearance: none; appearance: none;
+  }
+  .toggle:hover { border-color: var(--accent); }
   .status {
     display: flex; align-items: center; gap: 9px;
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 11px; padding: 11px 12px; margin-bottom: 12px;
+    border-radius: 12px; padding: 11px 12px; margin-bottom: 12px;
   }
   .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex: none;
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 22%, transparent); }
   .status b { font-weight: 600; }
   .note { color: var(--muted); font-size: 12px; margin: 0 0 14px; }
-  .links { display: flex; gap: 14px; font-size: 12px; }
-  .links a { color: var(--brand); text-decoration: none; }
+  .links { display: flex; gap: 14px; font-size: 12px; align-items: center; }
+  .links a { color: var(--accent); text-decoration: none; }
   .links a:hover { text-decoration: underline; }
+  .links .spacer { margin-left: auto; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -65,13 +80,14 @@
     <span class="mark" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M12 3l7 2.2v5.1c0 4.3-2.9 7.4-7 8.7-4.1-1.3-7-4.4-7-8.7V5.2L12 3z" fill="currentColor"/>
-        <path d="M8.6 12.2l2.4 2.5 4.3-5" stroke="var(--brand)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M8.6 12.2l2.4 2.5 4.3-5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </span>
     <div>
       <div class="title">Global Privacy Control</div>
       <div class="sub">Opt-out signal</div>
     </div>
+    <button class="toggle" id="themeToggle" type="button" title="Toggle light / dark" aria-label="Toggle light or dark mode">🌙</button>
   </div>
 
   <div class="status">
@@ -85,8 +101,37 @@
   </p>
 
   <div class="links">
-    <span style="color:var(--muted)">No data collected</span>
     <a href="https://globalprivacycontrol.org/" target="_blank" rel="noopener">About GPC</a>
+    <span class="spacer">No data collected</span>
   </div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById("themeToggle");
+    function prefersDark() {
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    }
+    function current() {
+      var t = root.getAttribute("data-theme");
+      if (t === "dark" || t === "light") return t;
+      return prefersDark() ? "dark" : "light";
+    }
+    function apply(theme) {
+      root.setAttribute("data-theme", theme);
+      btn.textContent = theme === "dark" ? "☀️" : "🌙";
+      try { localStorage.setItem("gpc-theme", theme); } catch (e) {}
+    }
+    // init from stored choice, else follow system
+    try {
+      var saved = localStorage.getItem("gpc-theme");
+      if (saved === "dark" || saved === "light") apply(saved);
+      else btn.textContent = prefersDark() ? "☀️" : "🌙";
+    } catch (e) {}
+    btn.addEventListener("click", function () {
+      apply(current() === "dark" ? "light" : "dark");
+    });
+  })();
+</script>
 </body>
 </html>
