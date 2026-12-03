@@ -6,6 +6,9 @@
 //  A2 Generic banner: "Reject all" clicked, accept never clicked
 //  A3 Accept-only banner: nothing clicked, reported as "no reject option"
 //  A4 Third-party tracker (google-analytics.com) blocked by DNR
+//  A6 Sign-in approval page with "Deny" inside a consent-named box: nothing clicked
+//  A7 Small floating cookie-settings widget: nothing clicked
+//  A8 Popup for A6/A7 pages: "No cookie banner found" (no false warning)
 //  A5 Popup report for the OneTrust tab: Blocked >= 1, Watched >= 2 (geo + pricing),
 //     alerts for precise location + IP lookup + pricing, banner shown as rejected
 import http from "node:http";
@@ -28,7 +31,7 @@ const mf = JSON.parse(readFileSync(join(ext, "manifest.json"))); mf.permissions.
 writeFileSync(join(ext, "manifest.json"), JSON.stringify(mf));
 const extId = [...createHash("sha256").update(ext).digest("hex").slice(0, 32)].map((c) => String.fromCharCode(97 + parseInt(c, 16))).join("");
 
-const clicks = { onetrust: [], generic: [], acceptonly: [] };
+const clicks = { onetrust: [], generic: [], acceptonly: [], oauth: [], widget: [] };
 const btn = (page, id, text, extra = "") => `<button id="${id}" ${extra} onclick="fetch('/click?p=${page}&b=${id}')">${text}</button>`;
 const trackers = `<script src="https://www.google-analytics.com/analytics.js"></script>
 <script src="https://cdn.optimizely.com/js/0.js"></script>
@@ -47,6 +50,12 @@ const pages = {
 <div class="cookie-consent-banner" style="position:fixed;bottom:0;left:0;right:0;background:#eee;padding:20px">
  Cookies? ${btn("generic", "accept", "Accept all")} ${btn("generic", "reject", "Reject all")}
 </div>`,
+  oauth: `<h1>Fixture: sign-in approval</h1>
+<div class="oauth-consent-screen" style="padding:20px">
+ Example App wants to read your profile and email. ${btn("oauth", "allow", "Allow")} ${btn("oauth", "deny", "Deny")}
+</div>`,
+  widget: `<h1>Fixture: cookie settings widget after consent</h1>
+<div id="ot-sdk-btn-floating" class="cookie-settings-widget" style="position:fixed;bottom:10px;left:10px;width:44px;height:44px">${btn("widget", "open", "⚙")}</div>`,
   acceptonly: `<h1>Fixture: accept only</h1>
 <div id="cookie-notice" class="cookie-banner" style="position:fixed;bottom:0;left:0;right:0;background:#eee;padding:20px">
  By using this site you accept cookies. ${btn("acceptonly", "accept", "Accept")} ${btn("acceptonly", "settings", "Settings")}
@@ -92,6 +101,8 @@ try {
   check("A1 OneTrust: accept never clicked", !clicks.onetrust.some((b) => /accept|allow/.test(b)));
   check("A2 Generic: Reject all clicked", clicks.generic.includes("reject"), `clicks=${JSON.stringify(clicks.generic)}`);
   check("A2 Generic: accept never clicked", !clicks.generic.includes("accept"));
+  check("A6 Sign-in approval: Deny not clicked", clicks.oauth.length === 0, `clicks=${JSON.stringify(clicks.oauth)}`);
+  check("A7 Cookie widget: nothing clicked", clicks.widget.length === 0, `clicks=${JSON.stringify(clicks.widget)}`);
   check("A3 Accept-only: nothing clicked", clicks.acceptonly.length === 0, `clicks=${JSON.stringify(clicks.acceptonly)}`);
 
   const ot = tabs.onetrust;
@@ -121,6 +132,15 @@ try {
   await sleep(1500);
   const c3 = (await acc.evalv("document.getElementById('consentText').textContent")) || "";
   check("A3 popup says no reject option", /no reject option/.test(c3), c3);
+  for (const k of ["widget", "oauth"]) {
+    const w = await open(`chrome-extension://${extId}/src/popup.html`);
+    await sleep(500);
+    const id = await w.evalv(`new Promise(r=>chrome.tabs.query({url:'http://127.0.0.1:8790/${k}'},t=>r(t[0]&&t[0].id)))`);
+    await w.send("Page.navigate", { url: `chrome-extension://${extId}/src/popup.html?tab=${id}` });
+    await sleep(1500);
+    const c = (await w.evalv("document.getElementById('consentText').textContent")) || "";
+    check(`A8 popup ${k}: no false banner warning`, /No cookie banner found/.test(c), c);
+  }
 
   if (process.env.SHOT) {
     await pop.send("Emulation.setDeviceMetricsOverride", { width: 360, height: 900, deviceScaleFactor: 2, mobile: false });

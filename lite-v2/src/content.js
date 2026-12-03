@@ -63,7 +63,7 @@
     { cmp: "Didomi", present: () => visible($("#didomi-notice")) || visible($("#didomi-popup")),
       run: async () => { const b = $("#didomi-notice-disagree-button") || $$("#didomi-popup button").find(isReject); return visible(b) && click(b) ? "rejected" : null; } },
     { cmp: "Usercentrics", present: () => !!$("#usercentrics-root")?.shadowRoot,
-      run: async () => { const b = $('[data-testid="uc-deny-all-button"]', $("#usercentrics-root").shadowRoot); return b && click(b) ? "rejected" : null; } },
+      run: async () => { const b = $('[data-testid="uc-deny-all-button"]', $("#usercentrics-root").shadowRoot); return visible(b) && click(b) ? "rejected" : null; } },
     { cmp: "TrustArc", present: () => visible($("#truste-consent-track")) || visible($("#truste-consent-required")),
       run: async () => { const b = $("#truste-consent-required"); return visible(b) && click(b) ? "rejected" : null; } },
     { cmp: "Quantcast", present: () => visible($(".qc-cmp2-container")),
@@ -73,16 +73,20 @@
     { cmp: "Generic banner", present: () => !!genericCandidate() || !!bannerEl(), run: async () => { const b = genericCandidate(); return b && click(b) ? "rejected" : null; } }
   ];
 
-  const CONSENT_FRAME = /consent|cookie|cmp|privacy|gdpr|trustarc|sourcepoint|privacy-mgmt/i;
-  const CONTAINER = /cookie|consent|gdpr|cmp|privacy/i;
+  const CONSENT_FRAME = /consent|cookie|cmp|gdpr|trustarc|sourcepoint|privacy-mgmt/i;
+  const CONTAINER = /cookie|consent|gdpr|cmp/i;
+  // The container must also talk about cookies/tracking. This keeps us off sign-in
+  // approval screens ("Deny" access) and other pages with consent-like class names.
+  const COOKIE_TEXT = /cookie|tracking|tracker|advertis|our partners|personal data/i;
+  const talksCookies = (n) => COOKIE_TEXT.test((n.innerText || n.textContent || "").slice(0, 3000));
   function genericCandidate() {
     const els = $$("button, a[role=button], [role=button], input[type=button], input[type=submit]").filter((b) => visible(b) && isReject(b));
     for (const b of els) {
-      if (!isTop && CONSENT_FRAME.test(location.hostname + location.pathname)) return b;
+      if (!isTop && CONSENT_FRAME.test(location.hostname + location.pathname) && talksCookies(document.body || document.documentElement)) return b;
       let n = b, depth = 0;
       while (n && depth < 8) {
         const sig = (n.id || "") + " " + (typeof n.className === "string" ? n.className : "") + " " + (n.getAttribute?.("aria-label") || "");
-        if (CONTAINER.test(sig)) return b;
+        if (CONTAINER.test(sig) && talksCookies(n)) return b;
         n = n.parentElement; depth++;
       }
     }
@@ -96,7 +100,10 @@
       const sig = (n.id || "") + " " + (typeof n.className === "string" ? n.className : "");
       if (!/cookie|consent|gdpr/i.test(sig) || !visible(n)) return false;
       const pos = getComputedStyle(n).position;
-      return (pos === "fixed" || pos === "sticky") && !!n.querySelector("button, [role=button], a");
+      if (pos !== "fixed" && pos !== "sticky") return false;
+      const r = n.getBoundingClientRect();
+      if (r.width * r.height < 20000 || norm(n.innerText).length < 40) return false; // revisit icons are small
+      return talksCookies(n) && !!n.querySelector("button, [role=button], a");
     }) || null;
   }
 
