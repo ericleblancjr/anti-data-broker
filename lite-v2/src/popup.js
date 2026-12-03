@@ -94,7 +94,7 @@
     var c = (report.consent || []);
     var win = c.filter(function (x) { return /^rejected|saved necessary/.test(x.action); })[0];
     if (win) { dot.className = "dot ok"; sb.textContent = "✓"; txt.textContent = "Cookie banner (" + win.cmp + "): " + win.action + ". We never click Accept."; }
-    else if (c.length) { dot.className = "dot warn"; sb.textContent = "!"; txt.textContent = "Cookie banner (" + c[0].cmp + ") had no reject option, so we left it alone. Closing it can count as consent."; }
+    else if (c.length) { dot.className = "dot warn"; sb.textContent = "!"; txt.textContent = "Found a cookie banner (" + c[0].cmp + ") but couldn't confirm a safe reject button, so we left it alone. Closing it can count as consent."; }
     else { dot.className = "dot"; sb.textContent = "–"; txt.textContent = "No cookie banner found on this page."; }
   }
 

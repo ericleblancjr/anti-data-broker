@@ -4,7 +4,7 @@
 // declarativeNetRequestFeedback so the popup can read matched rules), then asserts:
 //  A1 OneTrust-style banner: reject path clicked (refuse-all), accept never clicked
 //  A2 Generic banner: "Reject all" clicked, accept never clicked
-//  A3 Accept-only banner: nothing clicked, reported as "no reject option"
+//  A3 Accept-only banner: nothing clicked, reported as "couldn't confirm a safe reject button"
 //  A4 Third-party tracker (google-analytics.com) blocked by DNR
 //  A6 Sign-in approval page with "Deny" inside a consent-named box: nothing clicked
 //  A7 Small floating cookie-settings widget: nothing clicked
@@ -33,7 +33,7 @@ const extId = [...createHash("sha256").update(ext).digest("hex").slice(0, 32)].m
 
 const clicks = Object.fromEntries([
   "onetrust", "generic", "acceptonly", "oauth", "widget", "invitation", "consent-account",
-  "sourcepoint-inner", "oneTrustUnclassified", "didomi", "cookiebot", "usercentrics"
+  "sourcepoint-inner", "oneTrustUnclassified", "didomi", "cookiebot", "usercentrics", "ucdone"
 ].map((key) => [key, []]));
 const btn = (page, id, text, extra = "") => `<button id="${id}" ${extra} onclick="fetch('/click?p=${page}&b=${id}')">${text}</button>`;
 const trackers = `<script src="https://www.google-analytics.com/analytics.js"></script>
@@ -90,6 +90,9 @@ const pages = {
       btn("usercentrics", "reject", "Deny all", 'data-testid="uc-deny-all-button" hidden') +
       btn("usercentrics", "accept", "Accept all")
     ) + ';setTimeout(() => shadow.querySelector("#reject").hidden = false, 900);</script>',
+  ucdone: '<h1>Fixture: Usercentrics after consent</h1><div id="usercentrics-root"></div><script>' +
+    'document.querySelector("#usercentrics-root").attachShadow({mode:"open"}).innerHTML = ' + JSON.stringify(
+      btn("ucdone", "reject", "Deny all", 'data-testid="uc-deny-all-button" hidden')) + ';</script>',
   acceptonly: `<h1>Fixture: accept only</h1>
 <div id="cookie-notice" class="cookie-banner" style="position:fixed;bottom:0;left:0;right:0;background:#eee;padding:20px">
  By using this site you accept cookies. ${btn("acceptonly", "accept", "Accept")} ${btn("acceptonly", "settings", "Settings")}
@@ -174,8 +177,8 @@ try {
   await acc.send("Page.navigate", { url: `chrome-extension://${extId}/src/popup.html?tab=${tid3}` });
   await sleep(1500);
   const c3 = (await acc.evalv("document.getElementById('consentText').textContent")) || "";
-  check("A3 popup says no reject option", /no reject option/.test(c3), c3);
-  for (const k of ["widget", "oauth"]) {
+  check("A3 popup says no safe reject button", /couldn't confirm a safe reject button/.test(c3), c3);
+  for (const k of ["widget", "oauth", "ucdone"]) {
     const w = await open(`chrome-extension://${extId}/src/popup.html`);
     await sleep(500);
     const id = await w.evalv(`new Promise(r=>chrome.tabs.query({url:'http://127.0.0.1:8790/${k}'},t=>r(t[0]&&t[0].id)))`);

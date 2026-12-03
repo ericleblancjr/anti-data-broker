@@ -69,7 +69,7 @@
       } },
     { cmp: "Cookiebot", root: "#CybotCookiebotDialog", control: "#CybotCookiebotDialogBodyButtonDecline" },
     { cmp: "Didomi", root: "#didomi-notice, #didomi-popup" },
-    { cmp: "Usercentrics", present: () => shadowRoot()?.querySelector('[data-testid="uc-deny-all-button"]'),
+    { cmp: "Usercentrics", present: () => visible(shadowRoot()?.querySelector('[data-testid="uc-deny-all-button"]')),
       run: () => clickMatch($('[data-testid="uc-deny-all-button"]', shadowRoot())) ? "rejected" : null },
     { cmp: "TrustArc", root: "#truste-consent-track", control: "#truste-consent-required" },
     { cmp: "Quantcast", root: ".qc-cmp2-container" },
@@ -96,7 +96,7 @@
 
   let done = false;
   function reportConsent(cmp, action) {
-    const result = { cmp, action: action || "banner found, no reject option (left alone)" };
+    const result = { cmp, action: action || "banner found, no safe reject button (left alone)" };
     if (isTop) {
       if (!state.consent.some((c) => c.cmp === result.cmp && c.action === result.action)) state.consent.push(result);
     } else if (action) {
