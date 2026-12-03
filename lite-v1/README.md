@@ -42,13 +42,16 @@ negative-control profiles (extension disabled) that correctly showed no signal.
 `script`, `image`, and fetch/XHR requests, and `navigator.globalPrivacyControl === true`
 inside a same-origin iframe.
 
-**Known issues (under verification):** In fresh-profile launch tests, the initial page
-request did not include `Sec-GPC`. The top-page and blank-frame JavaScript signals were
-intermittent. Subsequent top-level navigation and restart with an already-installed
-extension are still being verified. The missing launch header occurs even though this
-build has **no background service worker**, so a service-worker startup race is not the
-cause; the exact cause is still open. These results will be updated as verification
-continues, and the public claims will track the measurements.
+**Verified passing (5/5 profiles), later navigation:** after the first page in a
+browser session, top-level navigation sends `Sec-GPC: 1`, and
+`navigator.globalPrivacyControl === true` is visible at the first inline script, at
+load, and in blank frames.
+
+**Known issues (under verification):** In fresh-profile launch tests, the very first
+page request after the browser starts did not include `Sec-GPC` (0/5). Restart with an
+already-installed extension is still being verified. This build has **no background
+service worker**, so a service-worker startup race is not the cause; the exact cause is
+still open. Claims here will track the measurements.
 
 ## License and why Apache-2.0
 

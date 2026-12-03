@@ -28,10 +28,9 @@ What makes it different:
 • No accounts and no backend — the extension makes no network requests of its own.
 • It collects, stores, and transmits nothing. Fully open source.
 
-Known limitations (preview): In fresh-profile launch tests, the initial page request
-did not include Sec-GPC. The top-page and blank-frame JavaScript signals were
-intermittent. Subsequent top-level navigation and restart with an already-installed
-extension are still being verified.
+Known limitations (preview): The very first page request after the browser starts
+may not include Sec-GPC; pages you open after that do. Restart behavior is still being
+verified.
 
 ## Single purpose (required)
 Send the Global Privacy Control opt-out signal to websites via the `Sec-GPC` header
@@ -54,6 +53,6 @@ and the `navigator.globalPrivacyControl` property.
 <fill with public PRIVACY.md URL once the repo is published>
 
 ## Assets still needed
-- Icons 16/48/128 (in `icons/`).
-- At least one screenshot, 1280×800 or 640×400.
+- Icons 16/48/128 (in `icons/`, system blue, done).
+- Screenshot 1280×800: ../lite-v1-store/screenshot-1280x800.png (done).
 - Small promo tile (optional, 440×280).
