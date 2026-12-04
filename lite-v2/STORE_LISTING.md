@@ -63,3 +63,14 @@ device. Consent actions and location API counts are held for the lifetime of
 the page, and the theme preference is retained locally. The extension has
 no accounts, backend, or analytics that receive browsing observations.
 Use the published v2 privacy policy URL in the submission.
+
+## Package and assets (prepared 2026-12-04)
+
+- The Store's short summary comes from the manifest `description`:
+  "Preview: blocks known trackers, rejects cookie banners when there's a clear reject button, sends GPC, explains each page."
+- Screenshot 1280×800: `../lite-v2-store/screenshot-1280x800.png` (real popup from the fixture run, labeled as a demo page).
+- Icon 128×128: `icons/icon128.png`.
+- Category: Privacy & Security. Data usage: leave all 9 categories unchecked (see the table above).
+- Permission justifications: use the "Permission explanations" section above. Expect the same
+  "Broad Host Permissions" in-depth review warning as v1.
+- Submit v2 only after Lite v1 is approved, as an update or a separate item (owner decides).

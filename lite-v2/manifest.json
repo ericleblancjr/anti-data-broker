@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Anti-Broker",
   "version": "2.0.0",
-  "description": "Preview: blocks data brokers and trackers, rejects cookie banners, sends GPC, and explains what each page tried.",
+  "description": "Preview: blocks known trackers, rejects cookie banners when there's a clear reject button, sends GPC, explains each page.",
   "permissions": ["declarativeNetRequest", "activeTab"],
   "host_permissions": ["<all_urls>"],
   "declarative_net_request": {
